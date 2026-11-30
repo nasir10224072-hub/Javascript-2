@@ -62,3 +62,122 @@ function validasiMahasiswa(input) {
   }
   return errors;
 }
+
+// =============================================================
+// LAB 2 - nilai.js
+// LOGIKA PERHITUNGAN NILAI MAHASISWA
+// =============================================================
+
+// Menghitung nilai akhir mahasiswa
+function hitungNilaiAkhir(tugas, uts, uas) {
+  return Number((tugas * 0.3 + uts * 0.3 + uas * 0.4).toFixed(2));
+}
+
+// Menentukan grade berdasarkan nilai akhir
+function tentukanGrade(nilai) {
+  if (nilai >= 85) return 'A';
+  if (nilai >= 75) return 'B';
+  if (nilai >= 65) return 'C';
+  if (nilai >= 50) return 'D';
+  return 'E';
+}
+
+// Membuat rekap nilai seluruh mahasiswa
+function buatRekap(daftar) {
+  return daftar.map((mahasiswa) => {
+    const nilaiAkhir = hitungNilaiAkhir(
+      mahasiswa.tugas,
+      mahasiswa.uts,
+      mahasiswa.uas
+    );
+
+    const grade = tentukanGrade(nilaiAkhir);
+
+    return {
+      ...mahasiswa,
+      nilaiAkhir,
+      grade,
+      lulus: nilaiAkhir >= 60
+    };
+  });
+}
+
+// Menghitung rata-rata nilai
+function hitungRataRata(rekap) {
+  if (rekap.length === 0) return 0;
+
+  const total = rekap.reduce(
+    (jumlah, mahasiswa) => jumlah + mahasiswa.nilaiAkhir,
+    0
+  );
+
+  return Number((total / rekap.length).toFixed(2));
+}
+
+// Mencari mahasiswa dengan nilai tertinggi
+function cariTertinggi(rekap) {
+  if (rekap.length === 0) return null;
+
+  return rekap.reduce((tertinggi, mahasiswa) =>
+    mahasiswa.nilaiAkhir > tertinggi.nilaiAkhir
+      ? mahasiswa
+      : tertinggi
+  );
+}
+
+// Menghitung distribusi grade
+function hitungDistribusiGrade(rekap) {
+  const distribusi = {
+    A: 0,
+    B: 0,
+    C: 0,
+    D: 0,
+    E: 0
+  };
+
+  for (const mahasiswa of rekap) {
+    distribusi[mahasiswa.grade]++;
+  }
+
+  return distribusi;
+}
+
+// Mencari mahasiswa berdasarkan nama atau NIM
+function cariMahasiswa(rekap, kataKunci) {
+  const kata = String(kataKunci ?? '').trim().toLowerCase();
+
+  if (!kata) return rekap;
+
+  return rekap.filter((mahasiswa) =>
+    mahasiswa.nama.toLowerCase().includes(kata) ||
+    mahasiswa.nim.includes(kata)
+  );
+}
+
+// Validasi input mahasiswa
+function validasiMahasiswa(input) {
+  const errors = [];
+
+  if (typeof input.nim !== 'string' || !/^\d{7}$/.test(input.nim)) {
+    errors.push('NIM harus 7 digit angka');
+  }
+
+  if (typeof input.nama !== 'string' || input.nama.trim().length < 3) {
+    errors.push('Nama minimal 3 karakter');
+  }
+
+  for (const kolom of ['tugas', 'uts', 'uas']) {
+    const n = input[kolom];
+
+    if (
+      typeof n !== 'number' ||
+      !Number.isFinite(n) ||
+      n < 0 ||
+      n > 100
+    ) {
+      errors.push(`Nilai ${kolom} harus angka 0-100`);
+    }
+  }
+
+  return errors;
+}
